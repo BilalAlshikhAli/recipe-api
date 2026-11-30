@@ -8,9 +8,26 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
     ports:
-      - "${DB_PORT}:5432"            # localhost:5432 -> Postgres im Container
+      - "5433:5432"                   # localhost:5433 -> Postgres im Container
     volumes:
-      - pgdata:/var/lib/postgresql/data   # Daten überleben down/up
+      - pgdata:/var/lib/postgresql/data 
+      - ./db-init:/docker-entrypoint-initdb.d  # Daten überleben down/up
+
+  api:
+    container_name: recipe-api
+    build: .
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on: 
+      - db
+    env_file:
+      - .env
+    environment: 
+      DB_HOST: db
+
 
 volumes:
   pgdata:
+
+
