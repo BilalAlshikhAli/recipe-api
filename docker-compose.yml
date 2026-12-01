@@ -1,4 +1,18 @@
 services:
+  
+  frontend:
+    container_name: recipe-frontend
+    build: ./frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_PROXY_TARGET: http://api:3000
+    depends_on: 
+      - api
+    volumes:
+    - ./frontend/src:/app/src
+  
   db:
     image: postgres:15
     container_name: pg-db
@@ -15,7 +29,7 @@ services:
 
   api:
     container_name: recipe-api
-    build: .
+    build: ./backend
     restart: always
     ports:
       - "3000:3000"
@@ -23,6 +37,9 @@ services:
       - db
     env_file:
       - .env
+    volumes:
+    - ./backend/src:/app/src
+
     environment: 
       DB_HOST: db
 
